@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cleaner</title>
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { width: 100%; height: 100%; }
+
+  body {
+    background: #000;
+    font-family: 'Nunito', sans-serif;
+    overflow: hidden;
+  }
+
+  /* ── fills full viewport ── */
+  .phone {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /* ════════════════════════════
+     HOME SCREEN
+  ════════════════════════════ */
+  .home-screen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #0a1628 0%, #0e2040 40%, #1a0a2e 100%);
+    display: flex;
+    flex-direction: column;
+    transition: opacity .4s, transform .4s;
+  }
+
+  .home-screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.06);
+  }
+
+
+
+  .wallpaper-stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0;
+    animation: twinkle 3s infinite;
+  }
+
+  @keyframes twinkle {
+    0%,100% { opacity: 0; }
+    50% { opacity: .7; }
+  }
+
+
+
+  /* App grid — fills available space */
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    padding: 10px 14px 6px;
+    flex: 1;
+    align-content: space-evenly;
+  }
+
+  .app-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app-icon .icon-wrap {
+    width: 68px; height: 68px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.4);
+    transition: transform .12s, filter .12s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .app-icon:active .icon-wrap {
+    transform: scale(.88);
+    filter: brightness(1.2);
+  }
+
+  .app-icon .app-label {
+    font-size: 11px;
+    color: #fff;
+    font-weight: 600;
+    text-shadow: 0 1px 4px rgba(0,0,0,.8);
+    text-align: center;
+    letter-spacing: .1px;
+  }
+
+  .ic-phone   { background: linear-gradient(145deg,#30d158,#2fb550); }
+  .ic-msg     { background: linear-gradient(145deg,#32ade6,#268fd6); }
+  .ic-safari  { background: linear-gradient(145deg,#3478f6,#2060e8); }
+  .ic-music   { background: linear-gradient(145deg,#ff3b30,#e0281e); }
+  .ic-camera  { background: linear-gradient(145deg,#636366,#48484a); }
+  .ic-maps    { background: linear-gradient(145deg,#34c759,#27ab49); }
+  .ic-weather { background: linear-gradient(145deg,#64d2ff,#3ab0e6); }
+  .ic-notes   { background: linear-gradient(145deg,#ffd60a,#e6be00); }
+  .ic-photos  { background: linear-gradient(145deg,#ff9f0a,#ff6b00); }
+  .ic-settings{ background: linear-gradient(145deg,#8e8e93,#636366); }
+  .ic-appstore{ background: linear-gradient(145deg,#0a84ff,#0060d1); }
+  .ic-health  { background: linear-gradient(145deg,#ff375f,#c9003a); }
+  .ic-calendar{ background: linear-gradient(145deg,#ff3b30,#fff) ; background: linear-gradient(145deg,#fff,#f2f2f7); }
+  .ic-clock   { background: linear-gradient(145deg,#1c1c1e,#3a3a3c); }
+  .ic-mail    { background: linear-gradient(145deg,#0a84ff,#005fcf); }
+  .ic-podcast { background: linear-gradient(145deg,#bf5af2,#9b2de0); }
+  .ic-fitness { background: linear-gradient(145deg,#ff6b35,#e0401a); }
+  .ic-wallet  { background: linear-gradient(145deg,#1c1c1e,#2c2c2e); }
+  .ic-tv      { background: linear-gradient(145deg,#000,#1c1c1e); }
+  .ic-news    { background: linear-gradient(145deg,#ff3b30,#c9002f); }
+  .ic-contacts{ background: linear-gradient(145deg,#32ade6,#1a8fc9); }
+
+  /* ── PUREZAP icon – hero ── */
+  .ic-purezap {
+    background: linear-gradient(145deg, #00f5c4 0%, #00b8ff 50%, #a855f7 100%);
+    position: relative;
+  }
+  .ic-purezap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.25) 0%, transparent 60%);
+    border-radius: 18px;
+  }
+
+  .app-icon.purezap-app .icon-wrap {
+    box-shadow: 0 0 20px rgba(0,245,196,.35), 0 4px 16px rgba(0,0,0,.4);
+  }
+
+  /* dock */
+  .dock {
+    margin: 16px 18px 40px;
+    background: rgba(255,255,255,.12);
+    backdrop-filter: blur(24px);
+    border-radius: 26px;
+    padding: 12px 8px;
+    display: flex;
+    justify-content: space-around;
+  }
+
+  /* ════════════════════════════
+     APP SCREEN
+  ════════════════════════════ */
+  .app-screen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #050a12 0%, #080d1a 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(.94) translateY(30px);
+    transition: opacity .45s cubic-bezier(.4,0,.2,1), transform .45s cubic-bezier(.4,0,.2,1);
+  }
+
+  .app-screen.visible {
+    opacity: 1;
+    pointer-events: all;
+    transform: scale(1) translateY(0);
+  }
+
+  .app-topbar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 10px;
+  }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #00f5c4;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 10px;
+    transition: background .2s;
+  }
+  .back-btn:active { background: rgba(0,245,196,.12); }
+  .back-btn svg { width: 14px; height: 14px; }
+
+  .app-title-bar {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: .5px;
+  }
+
+  .app-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,.4);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* orb */
+  .orb-wrap {
+    margin-top: 14px;
+    position: relative;
+    width: 200px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .orb-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    animation: orbit linear infinite;
+  }
+
+  .orb-ring-1 {
+    width: 200px; height: 200px;
+    border-color: rgba(0,245,196,.2);
+    animation-duration: 8s;
+  }
+  .orb-ring-2 {
+    width: 170px; height: 170px;
+    border-color: rgba(0,184,255,.25);
+    animation-duration: 6s;
+    animation-direction: reverse;
+  }
+  .orb-ring-3 {
+    width: 140px; height: 140px;
+    border-color: rgba(168,85,247,.3);
+    animation-duration: 4s;
+  }
+
+  @keyframes orbit {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .orb-core {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #00f5c4, #00b8ff 50%, #a855f7);
+    box-shadow:
+      0 0 40px rgba(0,245,196,.4),
+      0 0 80px rgba(0,184,255,.2),
+      inset 0 0 20px rgba(255,255,255,.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    position: relative;
+    transition: transform .3s;
+    cursor: default;
+  }
+
+  .orb-core.pulsing {
+    animation: pulse-orb .6s ease infinite alternate;
+  }
+
+  @keyframes pulse-orb {
+    from { box-shadow: 0 0 40px rgba(0,245,196,.4), 0 0 80px rgba(0,184,255,.2); transform: scale(1); }
+    to   { box-shadow: 0 0 70px rgba(0,245,196,.7), 0 0 120px rgba(0,184,255,.4); transform: scale(1.05); }
+  }
+
+  /* percent text inside orb */
+  .orb-percent {
+    position: absolute;
+    bottom: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 28px;
+    font-weight: 900;
+    color: #fff;
+    white-space: nowrap;
+    letter-spacing: -1px;
+    transition: opacity .3s;
+  }
+
+  /* progress arc */
+  .arc-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .arc-bg { fill: none; stroke: rgba(255,255,255,.06); stroke-width: 4; }
+  .arc-fill {
+    fill: none;
+    stroke: url(#arcGrad);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 502;
+    stroke-dashoffset: 502;
+    transition: stroke-dashoffset .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* stats row */
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    padding: 36px 18px 0;
+    width: 100%;
+  }
+
+  .stat-card {
+    flex: 1;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+
+  .stat-card .s-icon { font-size: 20px; margin-bottom: 4px; }
+  .stat-card .s-val {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .stat-card .s-lbl {
+    font-size: 10px;
+    color: rgba(255,255,255,.4);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    margin-top: 2px;
+  }
+
+  /* junk items list */
+  .junk-list {
+    width: calc(100% - 36px);
+    margin: 14px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 140px;
+    overflow: hidden;
+  }
+
+  .junk-item {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 12px;
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: rgba(255,255,255,.75);
+    font-weight: 600;
+    transition: all .4s;
+  }
+
+  .junk-item.cleaned {
+    opacity: 0;
+    transform: translateX(30px);
+    border-color: rgba(0,245,196,.2);
+    background: rgba(0,245,196,.04);
+    color: rgba(0,245,196,.5);
+  }
+
+  .junk-size {
+    font-size: 12px;
+    color: rgba(255,255,255,.35);
+    font-weight: 600;
+  }
+
+  .junk-item.cleaned .junk-size { color: rgba(0,245,196,.4); }
+
+  /* clean button */
+  .clean-btn-wrap {
+    margin-top: auto;
+    padding: 0 18px 50px;
+    width: 100%;
+  }
+
+  .clean-btn {
+    width: 100%;
+    height: 58px;
+    border: none;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #00f5c4 0%, #00b8ff 50%, #a855f7 100%);
+    color: #000;
+    font-size: 17px;
+    font-weight: 900;
+    font-family: 'Nunito', sans-serif;
+    letter-spacing: .5px;
+    cursor: pointer;
+    box-shadow: 0 8px 32px rgba(0,245,196,.35);
+    transition: transform .15s, box-shadow .15s, opacity .3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .clean-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.2) 0%, transparent 60%);
+    border-radius: 20px;
+  }
+
+  .clean-btn:active { transform: scale(.96); box-shadow: 0 4px 16px rgba(0,245,196,.2); }
+  .clean-btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .clean-btn.cleaning {
+    background: linear-gradient(135deg, #00b8ff 0%, #a855f7 100%);
+    animation: btn-pulse 1s ease infinite alternate;
+  }
+
+  @keyframes btn-pulse {
+    from { box-shadow: 0 8px 32px rgba(0,184,255,.3); }
+    to   { box-shadow: 0 8px 50px rgba(168,85,247,.5); }
+  }
+
+  /* ── CONFETTI CANVAS ── */
+  #confetti-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 200;
+  }
+
+  /* done overlay */
+  .done-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 150;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .5s;
+  }
+
+  .done-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .done-emoji { font-size: 72px; animation: pop .4s cubic-bezier(.4,0,.2,1) both; }
+  @keyframes pop { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1) rotate(0); } }
+
+  .done-title {
+    font-size: 30px;
+    font-weight: 900;
+    color: #fff;
+    margin-top: 16px;
+    letter-spacing: -.5px;
+  }
+
+  .done-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,.6);
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  .done-btn {
+    margin-top: 28px;
+    padding: 14px 36px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #00f5c4, #00b8ff);
+    color: #000;
+    font-size: 16px;
+    font-weight: 900;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(0,245,196,.4);
+    transition: transform .15s;
+  }
+  .done-btn:active { transform: scale(.95); }
+
+  /* scanning particles */
+  .particles-wrap {
+    position: absolute;
+    width: 110px; height: 110px;
+    pointer-events: none;
+  }
+
+  .particle {
+    position: absolute;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="screen">
+
+    <!-- ══════════ HOME SCREEN ══════════ -->
+    <div class="home-screen" id="homeScreen">
+      <div class="wallpaper-stars" id="stars"></div>
+
+      <div style="height:28px"></div>
+
+      <div class="app-grid">
+        <div class="app-icon"><div class="icon-wrap ic-msg">💬</div><span class="app-label">Messages</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-safari">🧭</div><span class="app-label">Safari</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-music">🎵</div><span class="app-label">Music</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-camera">📷</div><span class="app-label">Camera</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-maps">🗺️</div><span class="app-label">Maps</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-weather">🌤️</div><span class="app-label">Weather</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-notes">📝</div><span class="app-label">Notes</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-photos">🖼️</div><span class="app-label">Photos</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-mail">✉️</div><span class="app-label">Mail</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-health">❤️</div><span class="app-label">Health</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-appstore">🅰️</div><span class="app-label">App Store</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-clock">🕐</div><span class="app-label">Clock</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-podcast">🎙️</div><span class="app-label">Podcasts</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-fitness">🏃</div><span class="app-label">Fitness</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-wallet">💳</div><span class="app-label">Wallet</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-news">📰</div><span class="app-label">News</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-tv">📺</div><span class="app-label">TV</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-contacts">👤</div><span class="app-label">Contacts</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-settings">⚙️</div><span class="app-label">Settings</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-calendar" style="background:linear-gradient(145deg,#fff,#f2f2f7);color:#000;font-size:22px;flex-direction:column;gap:0"><span style="font-size:9px;font-weight:800;color:#ff3b30;letter-spacing:1px">APR</span><span style="font-size:26px;font-weight:300;color:#000;line-height:1">10</span></div><span class="app-label">Calendar</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-maps" style="background:linear-gradient(145deg,#2ecc71,#27ae60)">🧭</div><span class="app-label">Find My</span></div>
+        <div class="app-icon"><div class="icon-wrap ic-phone">📞</div><span class="app-label">Phone</span></div>
+        <div class="app-icon"><div class="icon-wrap" style="background:linear-gradient(145deg,#ff6b35,#e0401a)">🔦</div><span class="app-label">Torch</span></div>
+        <div class="app-icon purezap-app" id="openApp">
+          <div class="icon-wrap ic-purezap">🧹</div>
+          <span class="app-label">Cleaner</span>
+        </div>
+      </div>
+
+      <div class="dock">
+        <div class="app-icon"><div class="icon-wrap ic-phone">📞</div></div>
+        <div class="app-icon"><div class="icon-wrap ic-msg">💬</div></div>
+        <div class="app-icon"><div class="icon-wrap ic-safari">🧭</div></div>
+        <div class="app-icon"><div class="icon-wrap ic-music">🎵</div></div>
+      </div>
+    </div>
+
+    <!-- ══════════ APP SCREEN ══════════ -->
+    <div class="app-screen" id="appScreen">
+      <div class="app-topbar">
+        <div class="back-btn" id="backBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 18l-6-6 6-6"/></svg>
+          Home
+        </div>
+        <div class="app-title-bar">🧹 Cleaner</div>
+        <div class="app-badge">v2.0</div>
+      </div>
+
+      <!-- Orb -->
+      <div class="orb-wrap">
+        <svg class="arc-svg" viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00f5c4"/>
+              <stop offset="50%" stop-color="#00b8ff"/>
+              <stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <circle class="arc-bg" cx="100" cy="100" r="98"/>
+          <circle class="arc-fill" id="arcFill" cx="100" cy="100" r="80"/>
+        </svg>
+        <div class="orb-core" id="orbCore">⚡</div>
+        <div class="orb-percent" id="orbPercent">0%</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="s-icon">🗑️</div>
+          <div class="s-val" id="statJunk">2.4 GB</div>
+          <div class="s-lbl">Junk</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-icon">⚡</div>
+          <div class="s-val" id="statSpeed">Slow</div>
+          <div class="s-lbl">Speed</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-icon">🛡️</div>
+          <div class="s-val" id="statHealth">Poor</div>
+          <div class="s-lbl">Health</div>
+        </div>
+      </div>
+
+      <!-- Junk list -->
+      <div class="junk-list" id="junkList">
+        <div class="junk-item" id="j1"><span>📦 App Cache</span><span class="junk-size">874 MB</span></div>
+        <div class="junk-item" id="j2"><span>🖼️ Temp Photos</span><span class="junk-size">612 MB</span></div>
+        <div class="junk-item" id="j3"><span>🍪 Cookies & Logs</span><span class="junk-size">340 MB</span></div>
+        <div class="junk-item" id="j4"><span>💾 Duplicate Files</span><span class="junk-size">230 MB</span></div>
+        <div class="junk-item" id="j5"><span>📨 Old Notifications</span><span class="junk-size">112 MB</span></div>
+      </div>
+
+      <!-- Button -->
+      <div class="clean-btn-wrap">
+        <button class="clean-btn" id="cleanBtn">⚡ Deep Clean Now</button>
+      </div>
+
+    </div><!-- /app-screen -->
+
+    <!-- Done overlay -->
+    <div class="done-overlay" id="doneOverlay">
+      <div class="done-emoji">✨</div>
+      <div class="done-title">Squeaky Clean!</div>
+      <div class="done-sub">2.4 GB freed · Phone is 100% pure</div>
+      <button class="done-btn" id="doneBtn">Awesome! 🎉</button>
+    </div>
+
+  </div><!-- /screen -->
+</div><!-- /phone -->
+
+<script>
+  /* ── stars ── */
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+    starsEl.appendChild(s);
+  }
+
+  /* ── navigation ── */
+  const homeScreen = document.getElementById('homeScreen');
+  const appScreen  = document.getElementById('appScreen');
+  const openBtn    = document.getElementById('openApp');
+  const backBtn    = document.getElementById('backBtn');
+
+  openBtn.addEventListener('click', () => {
+    homeScreen.classList.add('hidden');
+    appScreen.classList.add('visible');
+    if (!hasStarted) runScan();
+  });
+
+  backBtn.addEventListener('click', () => {
+    homeScreen.classList.remove('hidden');
+    appScreen.classList.remove('visible');
+  });
+
+  /* ── arc progress ── */
+  const ARC_CIRCUMFERENCE = 2 * Math.PI * 80; // ~502.6
+  const arcFill  = document.getElementById('arcFill');
+  const orbPct   = document.getElementById('orbPercent');
+  const orbCore  = document.getElementById('orbCore');
+
+  function setProgress(pct) {
+    const offset = ARC_CIRCUMFERENCE - (pct / 100) * ARC_CIRCUMFERENCE;
+    arcFill.style.strokeDashoffset = offset;
+    arcFill.style.strokeDasharray  = ARC_CIRCUMFERENCE;
+    orbPct.textContent = `${Math.round(pct)}%`;
+  }
+
+  /* ── cleaning logic ── */
+  let progress  = 0;
+  let cleaning  = false;
+  let hasStarted = false;
+  let scanTimer  = null;
+
+  const junkTiming = [15, 35, 55, 75, 92]; // % at which each item vanishes
+  const junkIds    = ['j1','j2','j3','j4','j5'];
+  let   junkClean  = [false,false,false,false,false];
+
+  const cleanBtn = document.getElementById('cleanBtn');
+
+  function runScan() {
+    hasStarted = true;
+    progress = 0;
+    cleaning = false;
+    junkClean.fill(false);
+    junkIds.forEach(id => document.getElementById(id).classList.remove('cleaned'));
+    setProgress(0);
+    orbCore.textContent = '⚡';
+    orbCore.classList.remove('pulsing');
+    document.getElementById('statSpeed').textContent  = 'Slow';
+    document.getElementById('statHealth').textContent = 'Poor';
+    document.getElementById('statJunk').textContent   = '2.4 GB';
+    cleanBtn.disabled   = false;
+    cleanBtn.textContent = '⚡ Deep Clean Now';
+    cleanBtn.classList.remove('cleaning');
+  }
+
+  cleanBtn.addEventListener('click', () => {
+    if (cleaning) return;
+    cleaning = true;
+    cleanBtn.textContent = '🔄 Cleaning…';
+    cleanBtn.classList.add('cleaning');
+    cleanBtn.disabled = true;
+    orbCore.classList.add('pulsing');
+    spawnParticles();
+    animateProgress();
+  });
+
+  function animateProgress() {
+    if (progress >= 100) { onDone(); return; }
+
+    const step = Math.random() * 1.4 + 0.6;
+    progress = Math.min(progress + step, 100);
+    setProgress(progress);
+
+    // update stats mid-way
+    if (progress >= 40) { document.getElementById('statSpeed').textContent  = 'Fair'; }
+    if (progress >= 70) { document.getElementById('statSpeed').textContent  = 'Fast'; }
+    if (progress >= 60) { document.getElementById('statHealth').textContent = 'Good'; }
+    if (progress >= 90) { document.getElementById('statHealth').textContent = 'Great'; }
+
+    // freed junk
+    const freed = ((progress / 100) * 2.4).toFixed(1);
+    document.getElementById('statJunk').textContent = `${(2.4 - freed).toFixed(1)} GB`;
+
+    // dismiss junk rows
+    junkTiming.forEach((threshold, i) => {
+      if (progress >= threshold && !junkClean[i]) {
+        junkClean[i] = true;
+        document.getElementById(junkIds[i]).classList.add('cleaned');
+      }
+    });
+
+    const delay = progress < 30 ? 40 : progress < 70 ? 28 : 20;
+    scanTimer = setTimeout(animateProgress, delay);
+  }
+
+  function onDone() {
+    cleaning = false;
+    orbCore.textContent = '✨';
+    orbCore.classList.remove('pulsing');
+    cleanBtn.textContent = '✅ All Clean!';
+
+    setTimeout(() => {
+      document.getElementById('doneOverlay').classList.add('show');
+      launchConfetti();
+    }, 400);
+  }
+
+  document.getElementById('doneBtn').addEventListener('click', () => {
+    document.getElementById('doneOverlay').classList.remove('show');
+    stopConfetti();
+    setTimeout(() => {
+      progress  = 0;
+      hasStarted = false;
+      runScan();
+    }, 300);
+  });
+
+  /* ── CONFETTI ── */
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx    = canvas.getContext('2d');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let pieces = [];
+  let confettiRaf = null;
+  const COLORS = ['#00f5c4','#00b8ff','#a855f7','#ff6bff','#ffd700','#ff5e87','#5effe0'];
+
+  function launchConfetti() {
+    pieces = [];
+    for (let i = 0; i < 160; i++) {
+      pieces.push({
+        x: canvas.width / 2,
+        y: canvas.height * .4,
+        vx: (Math.random() - .5) * 14,
+        vy: -(Math.random() * 18 + 8),
+        r: Math.random() * 6 + 3,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        rot: Math.random() * 360,
+        rotV: (Math.random() - .5) * 12,
+        shape: Math.random() > .5 ? 'rect' : 'circle',
+        w: Math.random() * 10 + 4,
+        h: Math.random() * 5  + 3,
+      });
+    }
+    drawConfetti();
+  }
+
+  function drawConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha ?? 1;
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      }
+      ctx.restore();
+
+      p.x  += p.vx;
+      p.y  += p.vy;
+      p.vy += .45; // gravity
+      p.rot += p.rotV;
+      p.vx *= .99;
+    });
+
+    // remove off-screen
+    pieces = pieces.filter(p => p.y < canvas.height + 20);
+    if (pieces.length > 0) {
+      confettiRaf = requestAnimationFrame(drawConfetti);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function stopConfetti() {
+    if (confettiRaf) cancelAnimationFrame(confettiRaf);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces = [];
+  }
+
+  /* ── scan particles on orb ── */
+  function spawnParticles() {
+    const orbWrap = document.querySelector('.orb-wrap');
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => {
+        if (!cleaning && progress < 5) return;
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const angle = Math.random() * 360;
+        const dist  = 60 + Math.random() * 30;
+        const dx    = Math.cos(angle * Math.PI / 180) * dist;
+        const dy    = Math.sin(angle * Math.PI / 180) * dist;
+        const color = COLORS[Math.floor(Math.random() * 3)];
+        p.style.cssText = `
+          left:50%;top:50%;
+          background:${color};
+          box-shadow:0 0 6px ${color};
+          animation:particle-fly .8s ease-out forwards;
+          --dx:${dx}px;--dy:${dy}px;
+        `;
+        orbWrap.appendChild(p);
+        setTimeout(() => p.remove(), 900);
+      }, i * 80);
+    }
+    if (cleaning) setTimeout(() => spawnParticles(), 700);
+  }
+</script>
+
+<style>
+  @keyframes particle-fly {
+    from { transform:translate(-50%,-50%) translate(0,0); opacity:1; }
+    to   { transform:translate(-50%,-50%) translate(var(--dx),var(--dy)); opacity:0; }
+  }
+</style>
+</body>
+</html>
